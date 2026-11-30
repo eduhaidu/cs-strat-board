@@ -73,20 +73,20 @@ export default function StratsBuilder() {
     };
 
     return (
-        <div className="relative flex gap-4">
-            <div className="absolute top-4 right-4 z-20">
-                <button onClick={() => setShowMapSelector(!showMapSelector)} className="bg-zinc-800 text-white px-4 py-2 rounded-md">
+        <div className="absolute flex flex-col gap-4">
+            <div className="absolute top-4 right-4 z-20 w-64 flex flex-col gap-2">
+                <button onClick={() => setShowMapSelector(!showMapSelector)} className="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors w-full text-center">
                     {selectedMap.name}
                 </button>
                 {showMapSelector && (
-                    <div className="absolute top-12 right-4 bg-zinc-800 p-4 rounded-xl">
+                    <div className="absolute top-12 right-0 bg-zinc-800 text-white p-4 rounded-xl z-30 w-full">
                         <ul>
                             {availableMaps.map(map => (
                                 <li key={map.name} onClick={() => {
                                     setSelectedMap(map);
                                     setShowMapSelector(false);
                                     setBoardItems([]); // Clear the board items when a new map is selected
-                                }} className={`cursor-pointer ${selectedMap.name === map.name ? "font-bold" : ""}`}>
+                                }} className={`cursor-pointer ${selectedMap.name === map.name ? "font-bold" : ""} hover:bg-zinc-700 p-2 rounded-md transition-colors text-center`}>
                                     {map.name}
                                 </li>
                             ))}
@@ -94,8 +94,8 @@ export default function StratsBuilder() {
                     </div>
                 )}
             </div>
-            <ItemBar onAddItem={addBoardItem} />
             <MapBoard boardItems={boardItems} setBoardItems={setBoardItems} selectedMap={selectedMap} removeBoardItem={removeBoardItem} /> {/* Pass the boardItems state and setter to the MapBoard */}
+            <ItemBar onAddItem={addBoardItem} />
             <div className="relative">
             <div className="absolute bottom-4 right-4 z-20 flex gap-2">
                 <button onClick={saveStrategy} className="bg-green-600 text-white px-4 py-2 rounded-md">Save Strategy</button>
