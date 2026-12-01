@@ -8,6 +8,7 @@ const availableMaps = [
     { name: "Inferno", image: "/maps/inferno.png" },
     { name: "Dust2", image: "/maps/dust2.png" },
     { name: "Nuke", image: "/maps/nuke.png" },
+    { name: "Nuke Lower", image: "/maps/nuke_lower.png" },
     { name: "Overpass", image: "/maps/overpass.png" },
     { name: "Ancient", image: "/maps/ancient.png" },
     { name: "Anubis", image: "/maps/anubis.png" },
@@ -74,7 +75,7 @@ export default function StratsBuilder() {
 
     return (
         <div className="absolute flex flex-col gap-4">
-            <div className="absolute top-4 right-4 z-20 w-64 flex flex-col gap-2">
+            <div className="absolute top-1 left-1 z-20 w-64 flex flex-col gap-2">
                 <button onClick={() => setShowMapSelector(!showMapSelector)} className="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors w-full text-center">
                     {selectedMap.name}
                 </button>
@@ -97,7 +98,7 @@ export default function StratsBuilder() {
             <MapBoard boardItems={boardItems} setBoardItems={setBoardItems} selectedMap={selectedMap} removeBoardItem={removeBoardItem} /> {/* Pass the boardItems state and setter to the MapBoard */}
             <ItemBar onAddItem={addBoardItem} />
             <div className="relative">
-            <div className="absolute bottom-4 right-4 z-20 flex gap-2">
+            <div className="absolute top-4 right-4 z-20 flex gap-2">
                 <button onClick={saveStrategy} className="bg-green-600 text-white px-4 py-2 rounded-md">Save Strategy</button>
                 <input type="file" accept=".json" onChange={loadStrategy} className="bg-blue-600 text-white px-4 py-2 rounded-md cursor-pointer"/>
             </div>

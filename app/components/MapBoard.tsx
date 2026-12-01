@@ -19,10 +19,10 @@ interface MapProps {
 
 export default function MapBoard({ boardItems, setBoardItems, selectedMap, removeBoardItem }: { boardItems: BoardItem[]; setBoardItems: React.Dispatch<React.SetStateAction<BoardItem[]>>; selectedMap: MapProps; removeBoardItem: (index: number) => void }) {
     const [mapImage] = useImage(selectedMap.image);
-    const boardWidth = 800;
-    const boardHeight = 800;
+    const boardWidth = 1024;
+    const boardHeight = 1024;
 
-    const boardItemSize = 50;
+    const boardItemSize = 100;
 
     const [playerTImage] = useImage("/player_t.png");
     const [playerCTImage] = useImage("/player_ct.png");
@@ -73,7 +73,6 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
         const stage = stageRef.current;
         if (stage) {
             const pointerPosition = stage.getPointerPosition();
-            const containerRect = stage.container().getBoundingClientRect();
             
             const clickedItemIndex = boardItems.findIndex(item => {
                 return (
@@ -89,17 +88,38 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
                 return;
             }
             setItemMenuPosition({
-                x: pointerPosition.x + containerRect.left,
-                y: pointerPosition.y + containerRect.top
+                x: pointerPosition.x,
+                y: pointerPosition.y
             });
             setShowItemMenu(true);
             setSelectedItemIndex(clickedItemIndex);
         };
     }
 
+    const handleWheel = (event: { evt: WheelEvent }) => {
+        event.evt.preventDefault();
+        const stage = stageRef.current;
+        if (stage) {
+            const oldScale = stage.scaleX();
+            const pointer = stage.getPointerPosition();
+            const mousePointTo = {
+                x: (pointer.x - stage.x()) / oldScale,
+                y: (pointer.y - stage.y()) / oldScale,
+            };
+            const newScale = event.evt.deltaY > 0 ? oldScale * 1.1 : oldScale / 1.1;
+            stage.scale({ x: newScale, y: newScale });
+            const newPos = {
+                x: pointer.x - mousePointTo.x * newScale,
+                y: pointer.y - mousePointTo.y * newScale,
+            };
+            stage.position(newPos);
+            stage.batchDraw();
+        }
+    }
+
     return (
         <div className="flex justify-center items-center bg-zinc-900 p-4 rounded-xl" onContextMenu={handleItemMenu}>
-            <Stage width={boardWidth} height={boardHeight} ref={stageRef}>
+            <Stage width={boardWidth} height={boardHeight} ref={stageRef} draggable onWheel={handleWheel} style={{ cursor: isDragging ? "grabbing" : "default" }}>
                 <Layer>
                     {mapImage && (
                         <KonvaImage
@@ -150,8 +170,8 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
             </Stage>
             {showItemMenu && selectedItemIndex !== null && (
                 <div 
-                    className="absolute bg-zinc-800 text-white p-2 rounded-md z-50"
-                    style={{ top: itemMenuPosition.y, left: itemMenuPosition.x, width: "60px", textAlign: "center", zIndex: 1000 }}
+                    className="fixed bg-zinc-800 text-white p-2 rounded-md cursor-pointer text-center w-[60px]"
+                    style={{ top: itemMenuPosition.y, left: itemMenuPosition.x, zIndex: 1000 }}
                     onClick={(e) => {
                         e.stopPropagation();
                         removeBoardItem(selectedItemIndex);

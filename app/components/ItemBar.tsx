@@ -10,7 +10,7 @@ const availableItems = [
 ]
 
 export default function ItemBar({ onAddItem }: { onAddItem: (type: string, x: number, y: number) => void}) {
-    const itemSize = 50;
+    const itemSize = 100;
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const [selectedItem, setSelectedItem] = useState<string | null>(null);
