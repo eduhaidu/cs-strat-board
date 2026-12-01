@@ -66,35 +66,7 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
         };
     }, []);
 
-    const handleItemMenu = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        event.preventDefault();
-        if (event.button !== 2) return; // Only proceed if it's a right-click
-        if (event.target === stageRef.current) return;
-        const stage = stageRef.current;
-        if (stage) {
-            const pointerPosition = stage.getPointerPosition();
-            
-            const clickedItemIndex = boardItems.findIndex(item => {
-                return (
-                    pointerPosition.x >= item.x &&
-                    pointerPosition.x <= item.x + boardItemSize &&
-                    pointerPosition.y >= item.y &&
-                    pointerPosition.y <= item.y + boardItemSize
-                );
-            });
-
-            if (clickedItemIndex === -1) {
-                setShowItemMenu(false);
-                return;
-            }
-            setItemMenuPosition({
-                x: pointerPosition.x,
-                y: pointerPosition.y
-            });
-            setShowItemMenu(true);
-            setSelectedItemIndex(clickedItemIndex);
-        };
-    }
+    
 
     const handleWheel = (event: { evt: WheelEvent }) => {
         event.evt.preventDefault();
@@ -118,7 +90,7 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
     }
 
     return (
-        <div className="flex justify-center items-center bg-zinc-900 p-4 rounded-xl" onContextMenu={handleItemMenu}>
+        <div className="flex justify-center items-center bg-zinc-900 p-4 rounded-xl" onContextMenu={(e) => e.preventDefault()}>
             <Stage width={boardWidth} height={boardHeight} ref={stageRef} draggable onWheel={handleWheel} style={{ cursor: isDragging ? "grabbing" : "default" }}>
                 <Layer>
                     {mapImage && (
@@ -164,6 +136,23 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
                                 };
                                 setBoardItems(updatedItems);
                             }}
+                            onContextMenu={(e)=>{
+                                e.evt.preventDefault();
+                                const node = e.target;
+                                const stage = node.getStage();
+                                if (!stage) return;
+
+                                const pos = node.getAbsolutePosition();
+                                const scale = node.getAbsoluteScale();
+                                const rect = stage.container().getBoundingClientRect();
+
+                                setItemMenuPosition({
+                                    x: rect.left + pos.x + (boardItemSize * scale.x) / 2,
+                                    y: rect.top + pos.y + (boardItemSize * scale.y) + 4
+                                });
+                                setSelectedItemIndex(index);
+                                setShowItemMenu(true);
+                            }}
                         />
                     ))}
                 </Layer>
@@ -171,7 +160,7 @@ export default function MapBoard({ boardItems, setBoardItems, selectedMap, remov
             {showItemMenu && selectedItemIndex !== null && (
                 <div 
                     className="fixed bg-zinc-800 text-white p-2 rounded-md cursor-pointer text-center w-[60px]"
-                    style={{ top: itemMenuPosition.y, left: itemMenuPosition.x, zIndex: 1000 }}
+                    style={{ top: itemMenuPosition.y, left: itemMenuPosition.x, zIndex: 1000 }} 
                     onClick={(e) => {
                         e.stopPropagation();
                         removeBoardItem(selectedItemIndex);
